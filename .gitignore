@@ -1,0 +1,12 @@
+node_modules/
+backend/__pycache__/
+*.py[cod]
+*.log
+.env
+.env.*
+!.env.example
+*.password
+*-password
+dist/
+.DS_Store
+.orca/drops/metric-governance-*.sql
