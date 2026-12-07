@@ -6,6 +6,8 @@ import { accessUsers } from '../access'
 import { useTable, match } from '../core/useTable'
 import TableFooter from '../components/TableFooter.vue'
 import DetailDrawer from '../components/DetailDrawer.vue'
+import UnitSelect from '../components/UnitSelect.vue'
+import { unitOptions } from '../core/unitOptions'
 
 const S = computed(() => store.s)
 const D = computed(() => store.data)
@@ -25,6 +27,7 @@ const governanceDlg = ref(false)
 
 const ds = computed(() => defStats(S.value, D.value))
 const f = computed(() => baselineFacts(D.value))
+const unitOpts = computed(() => unitOptions(S.value.requirements, S.value.indicators))
 const srcOpts = computed(() => ['全部来源类型', ...[...new Set(S.value.indicators.map((i: any) => i.source).filter(Boolean))].sort()])
 const aggOpts = computed(() => ['全部聚合类型', ...[...new Set(S.value.indicators.map((i: any) => i.agg).filter(Boolean))].sort()])
 const statusOpts = computed(() => ['全部状态', ...[...new Set(S.value.indicators.map((i: any) => i.status).filter(Boolean))].sort()])
@@ -264,7 +267,7 @@ function applyBatchStatus() { batchSetStatus(targets.value, batchStatus.value) }
 
   <el-dialog v-model="defDlg" :title="'定义补录与口径要素 · ' + (cur?.id || '')" width="660px">
     <el-form label-width="120px" size="small">
-      <el-form-item label="单位"><el-input v-model="form.unit" /></el-form-item>
+      <el-form-item label="单位"><UnitSelect v-model="form.unit" :options="unitOpts" /></el-form-item>
       <el-form-item label="指标公式"><el-input v-model="form.formula" type="textarea" :rows="2" placeholder="原表口径优先照录" /></el-form-item>
       <el-form-item label="指标解释"><el-input v-model="form.explain" type="textarea" :rows="2" /></el-form-item>
       <el-form-item label="重要性"><el-select v-model="form.importance" style="width:100%"><el-option v-for="x in ['', '一级指标', '二级指标', '三级指标']" :key="x" :label="x || '（空）'" :value="x" /></el-select></el-form-item>

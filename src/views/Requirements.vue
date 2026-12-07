@@ -5,6 +5,8 @@ import { useTable, match } from '../core/useTable'
 import TableFooter from '../components/TableFooter.vue'
 import DetailDrawer from '../components/DetailDrawer.vue'
 import ReqImport from '../components/ReqImport.vue'
+import UnitSelect from '../components/UnitSelect.vue'
+import { unitOptions, normalizeUnit } from '../core/unitOptions'
 import { can as hasPermission } from '../access'
 
 const S = computed(() => store.s)
@@ -20,6 +22,7 @@ const editDlg = ref(false)
 
 const batchOpts = computed(() => ['全部批次', ...Object.keys(D.value.reqBatches)])
 const moduleOpts = computed(() => ['全部模块', ...Object.keys(D.value.reqModules)])
+const unitOpts = computed(() => unitOptions(S.value.requirements, S.value.indicators))
 const list = computed(() => S.value.requirements.filter((r: any) =>
   (S.value.ui.reqBatch === '全部批次' || r.batch === S.value.ui.reqBatch) &&
   (S.value.ui.reqModule === '全部模块' || r.module === S.value.ui.reqModule) &&
@@ -66,13 +69,14 @@ function onRowClick(row: any, col: any) { if (col?.type !== 'selection') openDet
 function openDetail(r: any) { cur.value = r; dlg.value = true }
 function openEdit(r: any) {
   cur.value = r
-  form.value = { name: r.name || '', module: r.module || '', batch: r.batch || '', unit: r.unit || '', formula: r.formula || '', explain: r.explain || '', cycle: r.cycle || '', dims: r.dims || '', tag: r.tag || '', note: r.note || '' }
+  form.value = { name: r.name || '', module: r.module || '', batch: r.batch || '', unit: normalizeUnit(r.unit), formula: r.formula || '', explain: r.explain || '', cycle: r.cycle || '', dims: r.dims || '', tag: r.tag || '', note: r.note || '' }
   editDlg.value = true
 }
 async function saveEdit() {
   if (!requireCan('requirement.edit') || !cur.value) return
   if (!String(form.value.name || '').trim() || !form.value.batch) { toast('需求名称和批次必填', 'error'); return }
   const before = { ...cur.value }
+  form.value.unit = normalizeUnit(form.value.unit)
   Object.assign(cur.value, form.value)
   log('维护需求字段', cur.value.id + ' · ' + cur.value.name)
   try {
@@ -107,7 +111,7 @@ function doAdd() {
   if (!requireCan('requirement.create')) return
   if (!form.value.name) { toast('指标名称必填', 'error'); return }
   const id = nextReqNo()
-  S.value.requirements.unshift({ id, row: '新增', name: form.value.name, module: form.value.module, batch: form.value.batch, unit: form.value.unit, formula: form.value.formula, explain: '', cycle: form.value.cycle, dims: form.value.dims, tag: '', note: form.value.note, status: '待受理', indicator: '', syn: '' })
+  S.value.requirements.unshift({ id, row: '新增', name: form.value.name, module: form.value.module, batch: form.value.batch, unit: normalizeUnit(form.value.unit), formula: form.value.formula, explain: '', cycle: form.value.cycle, dims: form.value.dims, tag: '', note: form.value.note, status: '待受理', indicator: '', syn: '' })
   log('新增需求', id + ' ' + form.value.name)
   addDlg.value = false
   void persist()
@@ -229,7 +233,7 @@ function viewIndicator(r: any) {
       <el-form-item label="指标需求名称"><el-input v-model="form.name" /></el-form-item>
       <el-form-item label="模块"><el-select v-model="form.module" filterable style="width:100%"><el-option v-for="x in Object.keys(D.reqModules)" :key="x" :label="x" :value="x" /></el-select></el-form-item>
       <el-form-item label="批次"><el-select v-model="form.batch" filterable style="width:100%"><el-option v-for="x in Object.keys(D.reqBatches)" :key="x" :label="x" :value="x" /></el-select></el-form-item>
-      <el-form-item label="单位"><el-input v-model="form.unit" /></el-form-item>
+      <el-form-item label="单位"><UnitSelect v-model="form.unit" :options="unitOpts" /></el-form-item>
       <el-form-item label="计算公式"><el-input v-model="form.formula" type="textarea" :rows="2" /></el-form-item>
       <el-form-item label="指标解释"><el-input v-model="form.explain" type="textarea" :rows="2" /></el-form-item>
       <el-form-item label="周期"><el-input v-model="form.cycle" /></el-form-item>
@@ -245,7 +249,7 @@ function viewIndicator(r: any) {
       <el-form-item label="指标需求名称"><el-input v-model="form.name" /></el-form-item>
       <el-form-item label="模块"><el-select v-model="form.module" style="width:100%"><el-option v-for="x in Object.keys(D.reqModules)" :key="x" :label="x" :value="x" /></el-select></el-form-item>
       <el-form-item label="批次"><el-select v-model="form.batch" style="width:100%"><el-option v-for="x in Object.keys(D.reqBatches)" :key="x" :label="x" :value="x" /></el-select></el-form-item>
-      <el-form-item label="单位"><el-input v-model="form.unit" /></el-form-item>
+      <el-form-item label="单位"><UnitSelect v-model="form.unit" :options="unitOpts" /></el-form-item>
       <el-form-item label="计算公式"><el-input v-model="form.formula" type="textarea" :rows="2" /></el-form-item>
       <el-form-item label="周期"><el-input v-model="form.cycle" /></el-form-item>
       <el-form-item label="组织维度"><el-input v-model="form.dims" /></el-form-item>

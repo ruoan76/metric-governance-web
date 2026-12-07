@@ -10,6 +10,7 @@ import { can, currentRole, currentUser, initAccess, permissionLabels, roles, typ
 export { can } from './access'
 export const userCan = can
 import { downloadText, downloadJson } from './utils/download'
+import { normalizeUnit } from './core/unitOptions'
 
 export const store = reactive({
   ready: false,
@@ -181,7 +182,7 @@ export async function advanceBatch(no: string, stage: number) {
 export async function saveDefinition(i: any, d: any) {
   if (!requireCan('business.definition') || !store.s.indicators.includes(i)) return
   const id = i.id
-  i.unit = d.unit; i.formula = d.formula; i.explain = d.explain; i.importance = d.importance
+  i.unit = normalizeUnit(d.unit); i.formula = d.formula; i.explain = d.explain; i.importance = d.importance
   store.s.koujing[id] = { filter: d.filter, calc: d.calc, time: d.time, exclude: d.exclude }
   log('定义补录', id + ' 完整度 ' + defOf(i).pct + '%')
   await persist()
